@@ -16,6 +16,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Comparator;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +49,20 @@ public class CharacterService {
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<List<CharacterEquipmentDto>>() {})
                 .block();
+
+        List<CharacterSiblingDto> siblings;
+        try {
+            List<CharacterSiblingDto> response = lostarkWebClient.get()
+                    .uri("/characters/" + characterName + "/siblings")
+                    .retrieve()
+                    .bodyToMono(new ParameterizedTypeReference<List<CharacterSiblingDto>>() {})
+                    .block();
+            siblings = response == null ? List.of() : response.stream()
+                    .sorted(Comparator.comparingDouble(CharacterService::itemLevelValue).reversed())
+                    .toList();
+        } catch (Exception ignored) {
+            siblings = List.of();
+        }
 
         // 로스트아크 API 호출 (캐릭터 아크패시브 가져오기)
         CharacterArkPassiveDto characterArkPassivedto = lostarkWebClient.get()
@@ -94,7 +109,16 @@ public class CharacterService {
         this.recordCharacterHistory(character);
 
         // Entity -> Response DTO 변환 후 반환
-        return CharacterInfoResponse.from(character, characterInfodto, characterArkPassivedto, characterArkGridDto, characterEngravingsDto, characterCardsDto, characterEquipmentList, characterGemsDto);
+        return CharacterInfoResponse.from(character, characterInfodto, characterArkPassivedto, characterArkGridDto, characterEngravingsDto, characterCardsDto, characterEquipmentList, characterGemsDto, siblings);
+    }
+
+    private static double itemLevelValue(CharacterSiblingDto sibling) {
+        if (sibling.getItemAvgLevel() == null) return 0;
+        try {
+            return Double.parseDouble(sibling.getItemAvgLevel().replace(",", ""));
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
     }
 
     /**

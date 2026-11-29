@@ -71,6 +71,7 @@ public class CharacterInfoResponse {
 
     // 캐릭터 장비
     private final List<CharacterInfoResponse.EquipmentResponse> equipments;
+    private final List<CharacterSiblingDto> siblings;
     private final LocalDateTime updatedAt;
 
     private CharacterInfoResponse(Character character,
@@ -80,7 +81,9 @@ public class CharacterInfoResponse {
                                   CharacterEngravingsDto characterEngravingsDto,
                                   CharacterCardsDto characterCardsDto,
                                   List<CharacterEquipmentDto> characterEquipmentDtoList,
-                                  CharacterGemsDto characterGemsDto) {
+                                  CharacterGemsDto characterGemsDto,
+                                  List<CharacterSiblingDto> siblings) {
+        this.siblings = siblings == null ? List.of() : siblings;
         this.id                 = character.getId();
         this.characterName      = character.getCharacterName();
         this.serverName         = character.getServerName();
@@ -172,8 +175,9 @@ public class CharacterInfoResponse {
                                              CharacterEngravingsDto characterEngravingsDto,
                                              CharacterCardsDto characterCardsDto,
                                              List<CharacterEquipmentDto> characterEquipmentDtoList,
-                                             CharacterGemsDto characterGemsDto) {
-        return new CharacterInfoResponse(character, characterInfoDto, characterArkPassiveDto, characterArkGridDto, characterEngravingsDto, characterCardsDto, characterEquipmentDtoList, characterGemsDto);
+                                             CharacterGemsDto characterGemsDto,
+                                             List<CharacterSiblingDto> siblings) {
+        return new CharacterInfoResponse(character, characterInfoDto, characterArkPassiveDto, characterArkGridDto, characterEngravingsDto, characterCardsDto, characterEquipmentDtoList, characterGemsDto, siblings);
     }
 
     @Getter

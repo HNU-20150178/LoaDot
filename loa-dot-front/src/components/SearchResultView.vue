@@ -5,6 +5,13 @@
     <div class="status-msg" v-else-if="errorMsg">{{ errorMsg }}</div>
     
     <div class="dashboard-layout" v-else-if="characterData">
+      <CharacterSiblings
+        :siblings="characterData.siblings"
+        :current-character-name="props.characterName"
+        :current-server-name="characterData.serverName"
+        @select-character="switchCharacter"
+      />
+
       <aside class="dashboard-sidebar">
         <CharacterCard :characterData="characterData" @reset="goHome" />
         <CharacterBaseStats :base-stats="characterData.baseStats" :combat-stats="characterData.combatStats" />
@@ -26,6 +33,7 @@ import { characterAPI } from '../services/api'
 import CharacterCard from './CharacterCard.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import CharacterEquipment from './CharacterEquipment.vue'
+import CharacterSiblings from './CharacterSiblings.vue'
 import CharacterBaseStats from './detail/CharacterBaseStats.vue'
 import CharacterEngravings from './detail/CharacterEngraving.vue'
 
@@ -38,7 +46,6 @@ const localSearchName = ref(props.characterName)
 const characterData = ref(null)
 const loading = ref(false)
 const errorMsg = ref('')
-
 const fetchCharacter = async (name) => {
   if (!name.trim()) return
   
@@ -80,6 +87,11 @@ const handleNewSearch = () => {
 
 const goHome = () => {
   router.push({ name: 'home' })
+}
+
+const switchCharacter = (name) => {
+  if (!name || name === props.characterName) return
+  router.push({ name: 'search-result', params: { characterName: name } })
 }
 </script>
 
