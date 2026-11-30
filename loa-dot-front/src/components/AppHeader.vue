@@ -1,12 +1,19 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SearchBox from './SearchBox.vue'
+import { useSearchHistory } from '../composables/useSearchHistory'
 
 const route = useRoute()
 const router = useRouter()
+const { searchItems, removeHistory, clearHistory, toggleFavorite } = useSearchHistory()
 
 const isHome = computed(() => route.name === 'home')
+const searchName = ref(String(route.params.characterName ?? ''))
+
+watch(() => route.params.characterName, (characterName) => {
+  searchName.value = String(characterName ?? '')
+})
 
 const handleHeaderSearch = (searchName) => {
   if (!searchName.trim()) return
@@ -29,10 +36,15 @@ const handleHeaderSearch = (searchName) => {
     <!-- 검색 영역 -->
     <div v-if="!isHome" class="search-bar-area">
       <SearchBox 
-        v-model:searchName="route.params.characterName"
+        v-model:searchName="searchName"
         :loading="false"
         errorMsg=""
-        @search="handleHeaderSearch(route.params.characterName)"
+        :items="searchItems"
+        @search="handleHeaderSearch(searchName)"
+        @select-history="handleHeaderSearch"
+        @remove-history="removeHistory"
+        @clear-history="clearHistory"
+        @toggle-favorite="toggleFavorite"
       />
     </div>
   </header>
@@ -99,7 +111,7 @@ header.header-result h1 {
   box-sizing: border-box;
 }
 
-.search-bar-area :deep(button) {
+.search-bar-area :deep(.search-box > button) {
   padding: 0 16px;
   height: 40px;
   box-sizing: border-box;

@@ -36,6 +36,7 @@ import CharacterEquipment from './CharacterEquipment.vue'
 import CharacterSiblings from './CharacterSiblings.vue'
 import CharacterBaseStats from './detail/CharacterBaseStats.vue'
 import CharacterEngravings from './detail/CharacterEngraving.vue'
+import { useSearchHistory } from '../composables/useSearchHistory'
 
 const props = defineProps({
   characterName: { type: String, required: true }
@@ -46,6 +47,7 @@ const localSearchName = ref(props.characterName)
 const characterData = ref(null)
 const loading = ref(false)
 const errorMsg = ref('')
+const { addHistory } = useSearchHistory()
 const fetchCharacter = async (name) => {
   if (!name.trim()) return
   
@@ -55,8 +57,9 @@ const fetchCharacter = async (name) => {
 
   try {
     const result = await characterAPI.getCharacterByName(name)
-    if (result.success) {
+    if (result.success && result.data) {
       characterData.value = result.data
+      addHistory(name)
     } else {
       errorMsg.value = result.error
     }
